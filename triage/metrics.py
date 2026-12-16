@@ -28,11 +28,15 @@ def enrich(func: dict, cfg: dict) -> dict:
     return func
 
 
-def classify(func: dict, cfg: dict) -> tuple[str, list[str]]:
+def classify(func: dict, cfg: dict, coverage: set | None = None) -> tuple[str, list[str]]:
     """Возвращает (категория, причины). Правила применяются по порядку."""
     cfg_cls = cfg['classifier']
     m = func['metrics']
     reasons = []
+
+    if coverage and f"{func['module']}.{func['name']}" in coverage:
+        return 'covered', ['в тестовых модулях уже есть вызов этой функции',
+                           'из отчёта исключена, чтобы не предлагать тест дважды']
 
     if m['is_wrapper']:
         return 'skip_wrapper', [
@@ -65,6 +69,7 @@ def classify(func: dict, cfg: dict) -> tuple[str, list[str]]:
 
 
 CATEGORY_TITLES = {
+    'covered': 'Уже покрыто',
     'unit_test': 'Покрыть юнит-тестом (приоритет)',
     'integration': 'Покрыть интеграционным тестом',
     'non_unit': 'Не юнит — нужен E2E-сценарий (Vanessa)',

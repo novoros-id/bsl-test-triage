@@ -1,6 +1,7 @@
 """Markdown-рендер отчёта."""
 
 HEADERS = {
+    'covered': '✅ Уже покрыто',
     'unit_test': '🟢 Покрыть юнит-тестом',
     'integration': '🔵 Интеграционный тест',
     'non_unit': '🟣 E2E (Vanessa)',
@@ -15,7 +16,7 @@ def render(groups: dict, explanations: dict | None = None) -> str:
     if explanations:
         out += [explanations.get('intro', ''), '']
     order = ['unit_test', 'integration', 'non_unit', 'nondeterministic',
-             'skip_wrapper', 'low_priority']
+             'skip_wrapper', 'low_priority', 'covered']
     for cat in order:
         items = groups.get(cat)
         if not items:

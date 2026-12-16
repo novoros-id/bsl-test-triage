@@ -44,3 +44,22 @@ def collect_functions(root: Path, cfg: dict, diff_ref: str | None):
                 **fn,
             })
     return result
+
+
+def build_coverage_index(root: Path, cfg: dict) -> set:
+    """Индекс вызовов 'Модуль.Функция' по всем тестовым файлам проекта."""
+    import re
+    tcfg = cfg.get('tests', {})
+    index = set()
+    for rel in tcfg.get('paths', []):
+        d = Path(root) / rel
+        if not d.exists():
+            continue
+        exts = tuple(tcfg.get('extensions', ['.bsl']))
+        for f in d.rglob('*'):
+            if f.suffix not in exts:
+                continue
+            text = f.read_text(encoding='utf-8-sig', errors='replace')
+            for m, fn in re.findall(r'([\w]+)\.([\w]+)\s*\(', text):
+                index.add(f'{m}.{fn}')
+    return index

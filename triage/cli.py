@@ -7,6 +7,7 @@ import yaml
 
 from .sources import collect_functions
 from .metrics import enrich, classify, CATEGORY_TITLES
+from .sources import build_coverage_index
 from .explain import explain
 from .report.render import render
 from .report import gitlab_mr
@@ -46,8 +47,9 @@ def main():
         return 0
 
     funcs = [enrich(f, cfg) for f in funcs]
+    coverage = set() if args.dir else build_coverage_index(root, cfg)
     for f in funcs:
-        cat, reasons = classify(f, cfg)
+        cat, reasons = classify(f, cfg, coverage)
         f['category'], f['reasons'] = cat, reasons
 
     groups = {}
