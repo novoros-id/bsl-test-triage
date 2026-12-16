@@ -8,10 +8,8 @@ code-triage:
   variables:
     TRIAGE_CONFIG_DIR: "cf_devops"   # выгрузка конфигурации в твоём репо
   before_script:
-    - apt-get update -qq && apt-get install -y -qq default-jre-headless git >/dev/null
+    - apt-get update -qq && apt-get install -y -qq git >/dev/null
     - pip install --quiet pyyaml requests
-    # BSL Language Server: скачай один раз в образ/кэш своей инфраструктуры
-    - curl -sL -o /tmp/bsl-ls.jar https://github.com/1c-syntax/bsl-language-server/releases/latest/download/bsl-language-server-exec.jar
   script:
     - cd bsl-test-triage
     - python -m triage.cli --diff $CI_MERGE_REQUEST_TARGET_BRANCH_NAME --report gitlab-mr

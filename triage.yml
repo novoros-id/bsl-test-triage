@@ -9,11 +9,6 @@ sources:
   # Как искать модули: <Имя>/<Имя>.xml рядом с <Имя>/Ext/Module.bsl
   module_ext: "Ext/Module.bsl"
 
-# Путь к BSL Language Server (jar). На CI ставится одной командой.
-# https://github.com/1c-syntax/bsl-language-server/releases
-bsl_ls_jar: "/opt/1cv8/tools/bsl-ls.jar"
-java: "java"
-
 tests:
   # Где искать ТЕСТЫ, чтобы понять, покрыта ли функция уже.
   # Пути относительно корня репозитория; индекс строится по вызовам Модуль.Функция(
