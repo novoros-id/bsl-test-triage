@@ -13,7 +13,7 @@ def module_bsl_files(root: Path, cfg: dict):
 
 def changed_files(root: Path, ref: str):
     """Файлы, изменённые относительно git-рефа (учёт shallow-клона CI)."""
-    for candidate in (ref, f'origin/{ref}', f'origin/{ref}...HEAD', f'{ref}...HEAD'):
+    for candidate in (ref, f'origin/{ref}'):
         r = subprocess.run(['git', '-c', 'core.quotepath=false', 'diff', '--name-only', f'{candidate}...HEAD'],
                            cwd=root, capture_output=True, text=True)
         if r.returncode == 0:
