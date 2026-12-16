@@ -1,0 +1,66 @@
+# ============================================================
+# BSL Test Triage — конфигурация
+# Это ЕДИНСТВЕННЫЙ файл, который нужно адаптировать под свой проект
+# ============================================================
+
+sources:
+  # Каталог XML-выгрузки конфигурации (относительно корня репозитория)
+  config_dir: "../cf_devops"
+  # Как искать модули: <Имя>/<Имя>.xml рядом с <Имя>/Ext/Module.bsl
+  module_ext: "Ext/Module.bsl"
+
+# Путь к BSL Language Server (jar). На CI ставится одной командой.
+# https://github.com/1c-syntax/bsl-language-server/releases
+bsl_ls_jar: "/opt/1cv8/tools/bsl-ls.jar"
+java: "java"
+
+classifier:
+  # Токены, указывающие на обращения к БД → «интеграционный тест, не юнит»
+  db_keywords:
+    - "Новый Запрос"
+    - ".Выбрать("
+    - ".Записать("
+    - "РегистрыСведений."
+    - "РегистрыНакопления."
+    - "РегистрыСведенийБП."
+  # Токены внешнего мира → детерминизм нарушен
+  external_keywords:
+    - "ТекущаяДата()"
+    - "ТекущаяДатаСеанса()"
+    - "СлучайноеЧисло"
+    - "ПочтовоеСообщение"
+    - "HTTPСоединение"
+    - "FTPСоединение"
+  # Маркеры «не юнитуемых» мест (формы, события, клиент)
+  non_unit_markers:
+    - "&НаКлиенте"
+    - "ОбработкаВыбора"
+    - "ПриСозданииНаСервере"
+    - "ПриОткрытии"
+    - "ОбработкаКоманды"
+  # Обёртка: один вызов, мало строк, нет ветвлений
+  wrapper:
+    max_lines: 3
+    max_calls: 1
+
+  # Порог сложности, ниже которого функция попадает в «низкий приоритет»
+  low_complexity: 3
+
+llm:
+  # OpenAI-совместимый endpoint (z.ai)
+  base_url: "https://api.z.ai/api/paas/v4"
+  model: "glm-4.7"
+  api_key_env: "LLM_API_KEY"     # ИМЯ переменной окружения с ключом (сам ключ — только в env!)
+  thinking_disabled: true          # reasoning-модели жрут токены на размышления
+  temperature: 0.2
+  max_tokens: 6000
+  batch_size: 6              # функций на один запрос LLM
+  timeout_sec: 60
+  required: true                  # false = при недоступности LLM падать в шаблонные причины
+
+report:
+  mode: "gitlab-mr"               # gitlab-mr | stdout
+  gitlab_api_env: "CI_API_V4_URL" # в CI задаётся GitLab'ом автоматически
+  project_id_env: "CI_PROJECT_ID"
+  mr_iid_env: "CI_MERGE_REQUEST_IID"
+  token_env: "GITLAB_TOKEN"       # PAT или CI_JOB_TOKEN-совместимый токен
